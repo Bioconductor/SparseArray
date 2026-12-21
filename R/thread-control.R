@@ -45,14 +45,20 @@
 
 ### Wrapper to omp_pause_resource().
 ### No-op and returns 0 if OpenMP is not available (e.g. on macOS).
+### A non-zero return value does NOT indicate a real problem: it only means
+### that the OpenMP runtime was already in the requested pause state (e.g.
+### a soft pause requested again before any parallel region ran in between).
+### This happens systematically with LLVM's libomp (clang-based toolchains,
+### e.g. on Windows arm64), which, unlike GCC's libgomp, returns non-zero
+### in that situation instead of silently treating it as a no-op. Because
+### SparseArray.Call() calls .pause_resource() after (almost) every single
+### .Call(), warning on a non-zero return here would make most calls into
+### SparseArray's C code emit a spurious warning on clang/libomp builds.
+### See https://github.com/Bioconductor/SparseArray/issues/29
 .pause_resource <- function(hard_pause=FALSE, device_num=.get_initial_device())
 {
-    ret <- .Call2("C_pause_resource", hard_pause, device_num,
-                  PACKAGE="SparseArray")
-    if (ret != 0L)
-        warning(wmsg("omp_pause_resource() failed to relinquish ",
-                     "resources on device ", device_num))
-    ret
+    .Call2("C_pause_resource", hard_pause, device_num,
+          PACKAGE="SparseArray")
 }
 
 

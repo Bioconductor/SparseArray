@@ -1,3 +1,19 @@
+VERSION 1.15.0
+--------------
+
+BUG FIXES
+
+    o Fix spurious "omp_pause_resource() failed to relinquish resources"
+      warning raised by (almost) every call to SparseArray's C code on
+      clang/libomp toolchains (e.g. Windows arm64). A non-zero return
+      from omp_pause_resource() in that situation does not indicate an
+      actual problem, so .pause_resource() no longer warns on it.
+      See https://github.com/Bioconductor/SparseArray/issues/29.
+
+    o Fix 2 install WARNINGs (-Wformat) on Windows, where an R_xlen_t
+      value was printed with %lu/%ld instead of being cast to
+      (long long) and printed with %lld.
+
 VERSION 1.14.0
 --------------
 
