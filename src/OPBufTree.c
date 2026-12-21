@@ -317,7 +317,7 @@ static void print_OPBuf(OPBuf *opbuf, const char *margin)
 		Rprintf("NULL");
 	} else {
 		for (int k = 0; k < opbuf->nelt; k++)
-			Rprintf("%4lu", opbuf->xLoffs[k]);
+			Rprintf("%4lld", (long long) opbuf->xLoffs[k]);
 	}
 	Rprintf("\n");
 	return;
